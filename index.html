@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo PANCs | UNICID</title>
+
+    <style>
+        :root {
+            --primary: #2d5a27;
+            --secondary: #689f38;
+            --accent: #8bc34a;
+            --bg-pastel: #f1f8e9;
+            --white: #ffffff;
+            --glass: rgba(255, 255, 255, 0.9);
+            --danger: #c53030;
+            --danger-bg: #fff5f5;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            background-color: var(--bg-pastel);
+            color: #2c3e50;
+            background-image: linear-gradient(rgba(241, 248, 233, 0.9), rgba(241, 248, 233, 0.9)), 
+                              url('https://images.unsplash.com/photo-1530836361283-9972f07ef066?q=80&w=1470&auto=format&fit=crop');
+            background-attachment: fixed;
+            background-size: cover;
+        }
+
+        /* NAVBAR */
+        nav {
+            position: fixed;
+            top: 0; width: 100%;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 2000;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+        }
+
+        .logo-box { display: flex; flex-direction: column; text-decoration: none; line-height: 1.1; }
+        .logo-main { font-size: 1.8rem; font-weight: 900; color: var(--primary); text-transform: uppercase; letter-spacing: 2px; }
+        .logo-sub { font-size: 0.7rem; font-weight: 600; color: var(--secondary); text-transform: uppercase; }
+
+        .nav-links a { color: #444; margin-left: 20px; text-decoration: none; font-weight: 600; }
+
+        /* HERO */
+        .hero {
+            height: 40vh;
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), 
+                        url('https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?q=80&w=1470&auto=format&fit=crop');
+            background-size: cover; background-position: center;
+            display: flex; justify-content: center; align-items: center; text-align: center; color: white;
+        }
+
+        /* BOXES DE CONTEÚDO */
+        .content-box {
+            max-width: 1000px;
+            margin: -40px auto 40px;
+            background: var(--white);
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            position: relative; z-index: 10;
+        }
+
+        .title-sec { text-align: center; color: var(--primary); font-size: 2.2rem; margin-bottom: 30px; }
+
+        /* GRID CATALOGO */
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 25px; padding: 20px 5% 60px; max-width: 1300px; margin: auto;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .card:hover { transform: translateY(-8px); box-shadow: 0 12px 25px rgba(0,0,0,0.1); }
+        .card img { width: 100%; height: 200px; object-fit: cover; }
+        .card-info { padding: 15px; text-align: center; font-weight: bold; color: var(--primary); }
+
+        /* MODAL */
+        .modal {
+            display: none; 
+            position: fixed; z-index: 3000; 
+            left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-content {
+            background-color: var(--bg-pastel);
+            margin: 2% auto;
+            border-radius: 25px;
+            max-width: 750px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn { from {opacity: 0; transform: translateY(-20px);} to {opacity: 1; transform: translateY(0);} }
+
+        .close-btn {
+            position: absolute; right: 20px; top: 15px;
+            font-size: 35px; cursor: pointer; color: white;
+            z-index: 10; text-shadow: 0 0 10px rgba(0,0,0,0.8);
+        }
+
+        .modal-header img { width: 100%; height: 300px; object-fit: cover; }
+        .modal-body { padding: 30px; background: white; border-radius: 30px 30px 0 0; margin-top: -30px; position: relative; }
+        .modal-body h2 { color: var(--primary); margin: 0 0 15px 0; }
+        
+        .detail-section { margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #f0f0f0; }
+        .detail-section h4 { color: var(--secondary); margin: 0 0 5px 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; }
+        .detail-section p { margin: 0; line-height: 1.5; color: #444; }
+
+        .warning-section { 
+            background: var(--danger-bg); 
+            padding: 15px; 
+            border-radius: 12px; 
+            border-left: 5px solid var(--danger);
+            margin-top: 15px;
+        }
+        .warning-section h4 { color: var(--danger); margin-bottom: 5px; }
+
+        /* EQUIPE */
+        .equipe-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .nome-integrante {
+            background: #f9fdf9;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            border: 1px solid #e0eee0;
+            text-align: center;
+        }
+
+        footer { background: #1a241a; color: #fff; text-align: center; padding: 40px; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="#" class="logo-box">
+        <span class="logo-main">PANCs</span>
+        <span class="logo-sub">Plantas Alimentícias Não Convencionais</span>
+    </a>
+    <div class="nav-links">
+        <a href="#sobre">Sobre</a>
+        <a href="#pancs">Catálogo</a>
+        <a href="#equipe">Grupo</a>
+    </div>
+</nav>
+
+<section class="hero">
+    <h1>Biodiversidade & Nutrição</h1>
+</section>
+
+<section id="sobre">
+    <div class="content-box">
+        <h2 class="title-sec" style="text-align: left;">O que são PANCs?</h2>
+        <p style="text-align: justify; line-height: 1.8; font-size: 1.1rem; margin: 0;">
+            As Plantas Alimentícias Não Convencionais (PANCs) representam uma vasta categoria de vegetais que possuem potencial alimentício, mas que não estão integradas ao nosso sistema de consumo industrial tradicional. Muitas vezes confundidas com "mato" ou ervas daninhas por crescerem de forma espontânea em calçadas e quintais, essas espécies guardam um tesouro nutricional superior a muitos alimentos comerciais, sendo riquíssimas em proteínas, minerais e vitaminas essenciais. Além do valor dietético, o estudo das PANCs é um pilar da sustentabilidade: elas exigem menos agrotóxicos, são resilientes a mudanças climáticas e promovem a soberania alimentar, resgatando a nossa conexão ancestral com a flora nativa brasileira e diversificando o paladar de forma consciente e ecológica.
+        </p>
+    </div>
+</section>
+
+<section id="pancs">
+    <h2 class="title-sec">Nossas Plantas</h2>
+    <div class="container" id="plantas-grid"></div>
+</section>
+
+<div id="plantModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">×</span>
+        <div id="modalContent"></div>
+    </div>
+</div>
+
+<section id="equipe">
+    <div class="content-box">
+        <h2 class="title-sec">Integrantes do Grupo</h2>
+        <div class="equipe-grid">
+            <div class="nome-integrante">Anna Caroline Mattos Coutinho</div>
+            <div class="nome-integrante">Gisele Gisele De Lima Fernandes</div>
+            <div class="nome-integrante">Gustavo Henrique De Andrade</div>
+            <div class="nome-integrante">Isabella Neves Das Chagas</div>
+            <div class="nome-integrante">Jacqueline Martins Silva de Moura</div>
+            <div class="nome-integrante">Karina De Oliveira Rodrigues</div>
+            <div class="nome-integrante">Kárem Kauayne Freitas De Souza</div>
+            <div class="nome-integrante">Kauê Henrique da Silva Vindilino</div>
+            <div class="nome-integrante">Maria Eduarda Deorato Ferreira</div>
+            <div class="nome-integrante">Sthefany Vitória Silva Santos</div>
+            <div class="nome-integrante">Thabata Vitória Barbosa De Souza</div>
+            <div class="nome-integrante">Vitória Francisca da Silva Santana</div>
+        </div>
+    </div>
+</section>
+
+<section id="localizacao" style="padding-bottom: 80px;">
+    <div class="content-box">
+        <h2 class="title-sec">Visite Nosso Campus</h2>
+        
+        <div class="loc-container">
+            <div class="loc-info">
+                <h3>📍 Onde estamos</h3>
+                <p style="color: #666; font-size: 0.95rem;"><strong>UNICID Tatuapé:</strong><br>Rua Cesário Galeno, 475 - Tatuapé, São Paulo - SP</p>
+                
+                <div class="horarios-list">
+                    <div class="horario-card">
+                        <span>🕒 Atendimento Geral</span>
+                        <p>Segunda a Sexta: 08:00 – 22:00</p>
+                    </div>
+                    <div class="horario-card">
+                        <span>📚 Biblioteca e Estudos</span>
+                        <p>Segunda a Sexta: 08:30 – 21:30</p>
+                    </div>
+                    <div class="horario-card">
+                        <span>📄 Secretaria Acadêmica</span>
+                        <p>Segunda a Sexta: 09:00 – 20:30</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="map-box">
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3657.854273578768!2d-46.57463668502263!3d-23.53775438469446!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94ce5e76d8d8398f%3A0x9701d393e4ef19b8!2sUNICID%20-%20Universidade%20Cidade%20de%20S%C3%A3o%20Paulo!5e0!3m2!1spt-BR!2sbr!4v1650000000000!5m2!1spt-BR!2sbr" 
+                width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<footer>
+    <p>© 2026 - Trabalho Acadêmico UNICID</p>
+  <p>Ciência, Saúde e Sustentabilidade</p>
+</footer>
+
+<script>
+    const plantas = [
+        {
+            nome: "Ora-pro-nóbis",
+            imagem: "https://image.tuasaude.com/media/article/xm/cn/ora-pro-nobis_37068.jpg",
+            sobre: "Cactácea trepadeira rica em proteínas (cerca de 25%), ferro e fibras.",
+            uso: "Folhas em refogados, pães, omeletes e sucos verdes.",
+            temp: "20°C a 30°C (Sol pleno)",
+            extra: "Auxilia na digestão e fortalece o sistema imunológico.",
+            contra: "Pode causar desconforto intestinal (gases, estufamento) em excesso. Pessoas com problemas intestinais sensíveis devem consumir com moderação.."
+        },
+        {
+            nome: "Taioba",
+            imagem: "https://p2.trrsf.com/image/fget/cf/774/0/images.terra.com/2026/01/20/1473230864-taioba.jpg",
+            sobre: "Folha verde escura gigante, rica em Vitamina A, Cálcio e Fósforo.",
+            uso: "Apenas cozida ou refogada para eliminar oxalatos.",
+            temp: "Acima de 25°C (Clima úmido)",
+            extra: "Excelente substituta da couve em dietas nutricionais.",
+            contra: "crua é tóxica (oxalato de cálcio). Deve ser sempre bem cozida. Evitar se você tem tendência a pedras nos rins (oxalato)."
+        },
+        {
+            nome: "Caruru",
+            imagem: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Amaranthus_viridis.jpg/960px-Amaranthus_viridis.jpg",
+            sobre: "Também conhecido como Amaranto, é rico em zinco e potássio.",
+            uso: "Folhas em refogados e sementes em preparos cozidos.",
+            temp: "Climas quentes (Resistente à seca)",
+            extra: "Fortalece os ossos e auxilia no controle da pressão.",
+            contra: "Rico em oxalatos → pode contribuir para cálculos renais. Evitar consumo frequente por quem tem problemas renais."
+        },
+        {
+            nome: "Beldroega",
+            imagem: "https://saude.abril.com.br/wp-content/uploads/2025/07/beldroega-planta-panc-beneficios.jpg",
+            sobre: "Uma das maiores fontes vegetais de Ômega-3 na natureza.",
+            uso: "Folhas e talos em saladas cruas, sopas e omeletes.",
+            temp: "Prefere calor e solos bem drenados.",
+            extra: "Possui ação anti-inflamatória e antioxidante.",
+            contra: "Também contém oxalatos. Pode interferir com anticoagulantes (leve efeito sobre coagulação)."
+        },
+        {
+            nome: "Serralha",
+            imagem: "https://www.mundoboaforma.com.br/wp-content/uploads/2021/01/como-plantar-sonchus-oleraceus-serralha.jpg",
+            sobre: "Planta medicinal e alimentícia rica em vitaminas A, D e E.",
+            uso: "Consumida refogada, tem sabor amargo característico.",
+            temp: "Clima ameno a quente.",
+            extra: "Estimula o fígado e a desintoxicação do organismo.",
+            contra: "Pode baixar a pressão → cuidado para quem já tem hipotensão.Evitar excesso em gestantes (falta de estudos)."
+        },
+        {
+            nome: "Bertalha",
+            imagem: "https://files.agro20.com.br/uploads/2019/06/bertalha-1-1024x576.jpg",
+            sobre: "Trepadeira de folhas suculentas, rica em ferro e clorofila.",
+            uso: "Folhas refogadas ou em sopas (textura similar ao espinafre).",
+            temp: "Clima tropical úmido.",
+            extra: "Indicada para combater anemias e fortalecer o sangue.",
+            contra: "Rica em oxalato → risco para quem tem pedras nos rins. Pode ser laxativa em excesso."
+        },
+        {
+            nome: "Capuchinha",
+            imagem: "https://saude.abril.com.br/wp-content/uploads/2025/04/capuchinha-flor.jpg",
+            sobre: "Flores e folhas totalmente comestíveis com sabor picante.",
+            uso: "Saladas, finalização de pratos e conservas de sementes.",
+            temp: "15°C a 25°C.",
+            extra: "Rica em vitamina C e propriedades antibióticas.",
+            contra: "Pode irritar o estômago em grandes quantidades. Evitar uso medicinal concentrado na gravidez."
+        },
+        {
+            nome: "Major-gomes",
+            imagem: "https://pancdocerrado.com.br/assets/img/frutos/major-gomes/01.jpg",
+            sobre: "Planta rústica e nutritiva, rica em proteínas e magnésio.",
+            uso: "Folhas em saladas, refogados e ensopados.",
+            temp: "Altamente adaptável ao calor.",
+            extra: "Ajuda na recuperação muscular e fadiga.",
+            contra: "Poucos estudos → segurança ainda não totalmente estabelecida. Usar com moderação, especialmente gestantes e lactantes."
+        },
+        {
+            nome: "Dente-de-leão",
+            imagem: "https://blog.plantei.com.br/wp-content/uploads/2018/03/Dente-de-le%C3%A3o-capa.jpg",
+            sobre: "Conhecida pelas flores amarelas, é um potente diurético.",
+            uso: "Folhas jovens em saladas e raízes para chá.",
+            temp: "Climas temperados e frescos.",
+            extra: "Melhora a digestão e saúde renal.",
+            contra: "Pode interagir com diuréticos e medicamentos para pressão. Evitar se tem problemas na vesícula biliar sem orientação médica."
+        },
+        {
+            nome: "Peixinho-da-horta",
+            imagem: "https://cobasiblog.blob.core.windows.net/production-ofc/2021/04/Planta-peixinho-da-horta-meio.png",
+            sobre: "Folhas aveludadas que lembram o sabor de peixe quando fritas.",
+            uso: "Empanadas e fritas como petisco.",
+            temp: "15°C a 22°C.",
+            extra: "Fonte de fibras e ótima opção para vegetarianos.",
+            contra: "Pode causar irritação digestiva se consumido cru ou em excesso."
+        }
+    ];
+
+    function renderCards() {
+        const grid = document.getElementById('plantas-grid');
+        plantas.forEach((p, index) => {
+            grid.innerHTML += `
+                <div class="card" onclick="openModal(${index})">
+                    <img src="${p.imagem}" alt="${p.nome}">
+                    <div class="card-info">${p.nome}</div>
+                </div>
+            `;
+        });
+    }
+
+    function openModal(index) {
+        const p = plantas[index];
+        const modal = document.getElementById('plantModal');
+        const content = document.getElementById('modalContent');
+        content.innerHTML = `
+            <div class="modal-header"><img src="${p.imagem}"></div>
+            <div class="modal-body">
+                <h2>${p.nome}</h2>
+                <div class="detail-section"><h4>Sobre a Planta</h4><p>${p.sobre}</p></div>
+                <div class="detail-section"><h4>Para que serve e Uso</h4><p>${p.uso} - ${p.extra}</p></div>
+                <div class="detail-section"><h4>Temperatura e Cultivo</h4><p>${p.temp}</p></div>
+                <div class="warning-section">
+                    <h4>⚠️ Contraindicações e Cuidados</h4>
+                    <p>${p.contra}</p>
+                </div>
+            </div>
+        `;
+        modal.style.display = "block";
+    }
+
+    function closeModal() { document.getElementById('plantModal').style.display = "none"; }
+    window.onclick = function(e) { if (e.target.id == 'plantModal') closeModal(); }
+    renderCards();
+</script>
+
+</body>
+</html>
